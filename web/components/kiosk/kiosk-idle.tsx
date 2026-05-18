@@ -11,12 +11,16 @@ export interface KioskIdleProps {
 
 export function KioskIdle({ claimUrl, binCode, locationName }: KioskIdleProps) {
   return (
-    <div className="relative min-h-screen overflow-hidden bg-mesh-eco bg-grain">
+    <div className="relative min-h-screen overflow-hidden bg-mesh-eco">
       {/* Backdrop SVG: trilhas PCB que viram folhas */}
       <KioskBackdrop />
 
       {/* Vinheta que protege o miolo onde o QR mora */}
       <div className="pointer-events-none absolute inset-0 vignette-center" />
+
+      {/* Camada de grao SVG — substitui bg-grain (cujo `> *` quebra o
+          stacking dos filhos absolutos) */}
+      <div className="kiosk-grain-layer pointer-events-none absolute inset-0" />
 
       {/* Marca lateral vertical — peso editorial */}
       <span
