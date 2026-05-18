@@ -269,6 +269,96 @@
     animation-delay: 0.4s;
   }
 
+  /* ============================================================================
+   * Kiosk — Telegrafia da Floresta
+   * ============================================================================ */
+
+  /* Trilha PCB com "corrente" pulsando pelo path. stroke-dasharray cria pontos
+     de luz que percorrem a trilha; animacao bem lenta pra nao distrair. */
+  .circuit-trace {
+    stroke-dasharray: 4 220;
+    stroke-dashoffset: 0;
+    animation: circuitFlow 9s linear infinite;
+  }
+  @keyframes circuitFlow {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: -224;
+    }
+  }
+
+  /* Vinheta no centro: mascara radial transparente nas bordas, opaca no miolo,
+     usada pra "proteger" a area do QR contra padroes de fundo. */
+  .vignette-center {
+    background: radial-gradient(
+      ellipse 38% 46% at 32% 50%,
+      var(--paper) 0%,
+      oklch(0.97 0.025 95 / 0.7) 32%,
+      transparent 70%
+    );
+  }
+
+  /* Halo verde lento ao redor do QR — sugere "esperando ser escaneado". */
+  @keyframes qrHalo {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.9;
+      transform: scale(1.03);
+    }
+  }
+  .qr-halo {
+    animation: qrHalo 5.5s ease-in-out infinite;
+  }
+
+  /* Viewfinder corners — leve "respiracao" pra parecer ativo */
+  @keyframes viewfinderBreath {
+    0%,
+    100% {
+      transform: translate(0, 0);
+      opacity: 0.85;
+    }
+    50% {
+      transform: translate(-1px, -1px);
+      opacity: 1;
+    }
+  }
+  .vf-tl {
+    animation: viewfinderBreath 3.8s ease-in-out infinite;
+  }
+  .vf-tr {
+    animation: viewfinderBreath 3.8s ease-in-out infinite;
+    animation-delay: 0.4s;
+    transform-origin: top right;
+  }
+  .vf-bl {
+    animation: viewfinderBreath 3.8s ease-in-out infinite;
+    animation-delay: 0.8s;
+    transform-origin: bottom left;
+  }
+  .vf-br {
+    animation: viewfinderBreath 3.8s ease-in-out infinite;
+    animation-delay: 1.2s;
+    transform-origin: bottom right;
+  }
+
+  /* Marca lateral vertical — peso editorial sem competir. */
+  .side-mark {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--primary);
+    opacity: 0.32;
+  }
+
   /* Link com underline animado */
   .link-underline {
     position: relative;
