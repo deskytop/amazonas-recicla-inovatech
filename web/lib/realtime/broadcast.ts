@@ -67,3 +67,46 @@ export async function broadcastBinSession(
     console.warn("[broadcast] failed:", err);
   }
 }
+
+/**
+ * Dispara um evento "welcome_burst" no canal do bin — usado pra estourar
+ * confete no kiosk quando o usuario criou a conta agora (primeira sessao).
+ */
+export async function broadcastBinWelcome(binId: string): Promise<void> {
+  if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
+    // eslint-disable-next-line no-console
+    console.warn("[broadcast] env vars missing — skipping welcome");
+    return;
+  }
+
+  try {
+    const response = await fetch(`${SUPABASE_URL}/realtime/v1/api/broadcast`, {
+      method: "POST",
+      headers: {
+        apikey: SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        messages: [
+          {
+            topic: `bin:${binId}`,
+            event: "welcome_burst",
+            payload: { at: new Date().toISOString() },
+            private: false,
+          },
+        ],
+      }),
+    });
+
+    if (!response.ok) {
+      // eslint-disable-next-line no-console
+      console.warn(
+        `[broadcast welcome] status ${response.status}: ${await response.text().catch(() => "")}`,
+      );
+    }
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.warn("[broadcast welcome] failed:", err);
+  }
+}

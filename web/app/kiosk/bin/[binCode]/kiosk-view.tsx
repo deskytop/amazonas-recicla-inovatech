@@ -8,6 +8,7 @@ import { KioskIdle } from "@/components/kiosk/kiosk-idle";
 import { KioskAwaiting } from "@/components/kiosk/kiosk-awaiting";
 import { KioskDetected } from "@/components/kiosk/kiosk-detected";
 import { KioskCompleted } from "@/components/kiosk/kiosk-completed";
+import { KioskConfetti } from "@/components/kiosk/kiosk-confetti";
 
 interface ActiveSession {
   token: string;
@@ -34,6 +35,7 @@ export function KioskView({
   initialSession,
 }: KioskViewProps) {
   const [session, setSession] = useState<ActiveSession | null>(initialSession);
+  const [confettiKey, setConfettiKey] = useState<number | null>(null);
 
   useEffect(() => {
     const supabase = createClient();
@@ -53,6 +55,9 @@ export function KioskView({
           userDisplayName: string;
         };
         setSession(payload);
+      })
+      .on("broadcast", { event: "welcome_burst" }, () => {
+        setConfettiKey(Date.now());
       })
       .subscribe();
 
@@ -100,38 +105,45 @@ export function KioskView({
     }
   }, [session?.status]);
 
-  if (!session) {
-    return <KioskIdle claimUrl={claimUrl} binCode={binCode} locationName={locationName} />;
-  }
+  const confettiOverlay =
+    confettiKey !== null ? (
+      <KioskConfetti key={confettiKey} onDone={() => setConfettiKey(null)} />
+    ) : null;
 
-  if (session.status === "awaiting_material") {
-    return (
+  let screen;
+  if (!session) {
+    screen = <KioskIdle claimUrl={claimUrl} binCode={binCode} locationName={locationName} />;
+  } else if (session.status === "awaiting_material") {
+    screen = (
       <KioskAwaiting
         userDisplayName={session.userDisplayName}
         expiresAt={session.expiresAt}
       />
     );
-  }
-
-  if (session.status === "material_detected" && session.material) {
-    return (
+  } else if (session.status === "material_detected" && session.material) {
+    screen = (
       <KioskDetected
         userDisplayName={session.userDisplayName}
         material={session.material}
         pointsValue={session.pointsValue ?? 0}
       />
     );
-  }
-
-  if (session.status === "completed" && session.material) {
-    return (
+  } else if (session.status === "completed" && session.material) {
+    screen = (
       <KioskCompleted
         userDisplayName={session.userDisplayName}
         material={session.material}
         pointsValue={session.pointsValue ?? 0}
       />
     );
+  } else {
+    screen = <KioskIdle claimUrl={claimUrl} binCode={binCode} locationName={locationName} />;
   }
 
-  return <KioskIdle claimUrl={claimUrl} binCode={binCode} locationName={locationName} />;
+  return (
+    <>
+      {screen}
+      {confettiOverlay}
+    </>
+  );
 }
