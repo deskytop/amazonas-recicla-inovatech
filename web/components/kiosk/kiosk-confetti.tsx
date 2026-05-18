@@ -24,46 +24,56 @@ export function KioskConfetti({ onDone }: KioskConfettiProps) {
     });
 
     const colors = ["#10b981", "#22c55e", "#84cc16", "#facc15", "#f97316"];
-    const end = Date.now() + 4500;
+    const DURATION_MS = 4500;
+    const end = Date.now() + DURATION_MS;
 
-    const tick = () => {
-      myConfetti({
-        particleCount: 6,
-        angle: 60,
-        spread: 70,
-        startVelocity: 55,
-        origin: { x: 0, y: 0.85 },
-        colors,
-      });
-      myConfetti({
-        particleCount: 6,
-        angle: 120,
-        spread: 70,
-        startVelocity: 55,
-        origin: { x: 1, y: 0.85 },
-        colors,
-      });
-
-      if (Date.now() < end) {
-        requestAnimationFrame(tick);
-      }
-    };
-
-    myConfetti({
-      particleCount: 180,
-      spread: 110,
-      startVelocity: 50,
-      origin: { y: 0.6 },
+    // Bursts laterais leves, espacados a cada 350ms (em vez de cada frame).
+    // Gravity baixa + decay alto pra fazer o confete planar mais devagar.
+    const baseOpts = {
+      spread: 55,
+      startVelocity: 28,
+      gravity: 0.55,
+      decay: 0.93,
+      ticks: 220,
+      scalar: 0.9,
       colors,
+    } as const;
+
+    const intervalId = setInterval(() => {
+      if (Date.now() >= end) {
+        clearInterval(intervalId);
+        return;
+      }
+      myConfetti({
+        ...baseOpts,
+        particleCount: 4,
+        angle: 60,
+        origin: { x: 0, y: 0.9 },
+      });
+      myConfetti({
+        ...baseOpts,
+        particleCount: 4,
+        angle: 120,
+        origin: { x: 1, y: 0.9 },
+      });
+    }, 350);
+
+    // Burst de abertura, suave (1/3 do que era antes).
+    myConfetti({
+      ...baseOpts,
+      particleCount: 60,
+      spread: 80,
+      startVelocity: 32,
+      origin: { y: 0.65 },
     });
-    tick();
 
     const doneTimer = setTimeout(() => {
       myConfetti.reset();
       onDone();
-    }, 5200);
+    }, DURATION_MS + 700);
 
     return () => {
+      clearInterval(intervalId);
       clearTimeout(doneTimer);
       myConfetti.reset();
     };
