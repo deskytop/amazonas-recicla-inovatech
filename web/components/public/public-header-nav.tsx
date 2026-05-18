@@ -23,10 +23,12 @@ export function PublicHeaderNav({ isAuthenticated }: PublicHeaderNavProps) {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background/90 backdrop-blur-md">
       <div className="max-w-6xl mx-auto flex h-14 md:h-16 items-center justify-between px-4 md:px-6">
-        <Link href="/" className="flex items-center gap-2 group">
-          <span className="font-headline text-lg md:text-xl font-bold text-primary group-hover:text-secondary transition-colors leading-none">
-            Amazonas
-            <span className="text-amber-accent">.</span>
+        <Link href="/" className="flex items-baseline gap-0.5 group">
+          <span className="font-display text-base md:text-lg font-bold text-primary group-hover:text-secondary transition-colors leading-none tracking-tight">
+            Amazonas Recicla
+          </span>
+          <span className="text-amber-accent text-base md:text-lg leading-none font-bold">
+            .
           </span>
         </Link>
 

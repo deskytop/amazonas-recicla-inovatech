@@ -24,11 +24,11 @@ export async function AppHeader() {
   return (
     <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border">
       <div className="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
-        <Link href="/app" className="flex items-baseline gap-1 group">
-          <span className="font-headline text-base font-bold text-primary leading-none">
-            Amazonas
+        <Link href="/app" className="flex items-baseline gap-0.5 group">
+          <span className="font-display text-base font-bold text-primary leading-none tracking-tight">
+            Amazonas Recicla
           </span>
-          <span className="text-amber-accent text-base leading-none">.</span>
+          <span className="text-amber-accent text-base leading-none font-bold">.</span>
         </Link>
         {profile && (
           <HeaderPointsBadge

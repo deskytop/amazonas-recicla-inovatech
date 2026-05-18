@@ -5,8 +5,8 @@ export function PublicFooter() {
     <footer className="bg-foreground text-background mt-16 md:mt-24">
       <div className="max-w-6xl mx-auto px-4 md:px-6 py-10 md:py-14 space-y-8 md:space-y-0 md:grid md:grid-cols-12 md:gap-8">
         <div className="md:col-span-5 space-y-2">
-          <p className="font-headline text-2xl md:text-3xl font-bold leading-tight">
-            Amazonas
+          <p className="font-display text-xl md:text-2xl font-bold leading-tight tracking-tight">
+            Amazonas Recicla
             <span className="text-amber-accent">.</span>
           </p>
           <p className="text-sm text-background/65 max-w-xs leading-relaxed">

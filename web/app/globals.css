@@ -131,7 +131,6 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "ss01", "cv11";
   }
   html {
     @apply font-sans;
@@ -206,20 +205,19 @@
       );
   }
 
-  /* Tipografia editorial — números gigantes precisam de tracking apertado */
+  /* Tipografia editorial — display sans-serif friendly + tracking apertado */
   .font-headline {
     font-family: var(--font-display);
-    font-feature-settings: "ss01", "ss02";
-    letter-spacing: -0.04em;
-    line-height: 0.92;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
   }
 
   .font-stat {
     font-family: var(--font-display);
     font-feature-settings: "tnum", "lnum";
-    font-variation-settings: "opsz" 144, "SOFT" 50, "WONK" 0;
-    letter-spacing: -0.06em;
-    line-height: 0.85;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
   }
 
   /* Card com sombra brutalista refinada */
