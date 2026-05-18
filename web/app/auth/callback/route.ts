@@ -22,21 +22,30 @@ function sanitizeNext(raw: string | null): string {
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = sanitizeNext(searchParams.get("next"));
+  const rawNext = searchParams.get("next");
+  const next = sanitizeNext(rawNext);
+
+  console.log("[auth/callback] start", { rawNext, next, hasCode: Boolean(code) });
 
   if (!code) {
+    console.warn("[auth/callback] no code, redirecting to login");
     return NextResponse.redirect(`${origin}/login?error=auth_failed`);
   }
 
   const supabase = await createClient();
   const { error, data } = await supabase.auth.exchangeCodeForSession(code);
   if (error || !data.user) {
+    console.warn("[auth/callback] exchange failed", { error: error?.message });
     return NextResponse.redirect(`${origin}/login?error=auth_failed`);
   }
+
+  console.log("[auth/callback] user authenticated", { userId: data.user.id });
 
   // Confete só pra signup vindo de QR de bin específico.
   const match = next.match(BIN_NEXT_REGEX);
   const binCode = match?.[1];
+  console.log("[auth/callback] next match", { binCode: binCode ?? null });
+
   if (binCode) {
     const [profile] = await db
       .select({ createdAt: profiles.createdAt })
@@ -44,8 +53,14 @@ export async function GET(request: Request) {
       .where(eq(profiles.id, data.user.id))
       .limit(1);
 
-    const isRecentSignup =
-      profile && Date.now() - profile.createdAt.getTime() < SIGNUP_WINDOW_MS;
+    const ageMs = profile ? Date.now() - profile.createdAt.getTime() : null;
+    const isRecentSignup = profile !== undefined && ageMs !== null && ageMs < SIGNUP_WINDOW_MS;
+    console.log("[auth/callback] profile check", {
+      profileFound: Boolean(profile),
+      createdAt: profile?.createdAt?.toISOString() ?? null,
+      ageMs,
+      isRecentSignup,
+    });
 
     if (isRecentSignup) {
       const [bin] = await db
@@ -53,8 +68,10 @@ export async function GET(request: Request) {
         .from(bins)
         .where(eq(bins.code, binCode))
         .limit(1);
+      console.log("[auth/callback] bin lookup", { binCode, binId: bin?.id ?? null });
       if (bin) {
         await broadcastBinWelcome(bin.id);
+        console.log("[auth/callback] welcome dispatched", { binId: bin.id });
       }
     }
   }
