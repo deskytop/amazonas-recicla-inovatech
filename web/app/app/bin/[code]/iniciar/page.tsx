@@ -1,6 +1,8 @@
+import { redirect } from "next/navigation";
 import { db } from "@/lib/db/client";
 import { bins } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { createClient } from "@/lib/supabase/server";
 import { createSessionAction } from "@/lib/actions/create-session";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,6 +15,14 @@ type Params = { params: Promise<{ code: string }> };
 
 export default async function IniciarSessaoPage({ params }: Params) {
   const { code } = await params;
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    redirect(`/login?next=${encodeURIComponent(`/app/bin/${code}/iniciar`)}`);
+  }
 
   const [bin] = await db.select().from(bins).where(eq(bins.code, code)).limit(1);
 

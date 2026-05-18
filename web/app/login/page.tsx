@@ -4,14 +4,29 @@ import { LoginForm } from "./login-form";
 
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
-  // Se ja autenticado, vai direto pro app
+type SearchParams = Promise<{ next?: string }>;
+
+// Aceita apenas paths internos (começando com '/' e não '//'), evitando open redirect.
+function sanitizeNext(raw: string | undefined): string {
+  if (!raw) return "/app";
+  if (!raw.startsWith("/") || raw.startsWith("//")) return "/app";
+  return raw;
+}
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const { next: rawNext } = await searchParams;
+  const next = sanitizeNext(rawNext);
+
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (user) {
-    redirect("/app");
+    redirect(next);
   }
 
   return (
@@ -26,7 +41,7 @@ export default async function LoginPage() {
           </p>
         </div>
 
-        <LoginForm />
+        <LoginForm next={next} />
       </div>
     </main>
   );
