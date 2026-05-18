@@ -14,6 +14,7 @@ const DATE_FORMAT = new Intl.DateTimeFormat("pt-BR", {
   day: "2-digit",
   month: "short",
   year: "numeric",
+  timeZone: "America/Manaus",
 });
 
 export default async function PerfilPage() {

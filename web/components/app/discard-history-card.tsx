@@ -17,6 +17,7 @@ const TIME_FORMAT = new Intl.DateTimeFormat("pt-BR", {
   month: "short",
   hour: "2-digit",
   minute: "2-digit",
+  timeZone: "America/Manaus",
 });
 
 export function DiscardHistoryCard({
