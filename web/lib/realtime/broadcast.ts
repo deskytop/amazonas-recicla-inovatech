@@ -16,6 +16,10 @@ export interface KioskSessionPayload {
   pointsValue: number | null;
   expiresAt: string;
   userDisplayName: string;
+  // Quando true, o kiosk deve disparar o overlay de confete junto com a
+  // transicao de tela. Usado pra signup recente via QR — viaja no mesmo
+  // evento pra evitar race condition entre canais separados.
+  welcome?: boolean;
 }
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -65,42 +69,3 @@ export async function broadcastBinSession(
   }
 }
 
-/**
- * Dispara um evento "welcome_burst" no canal do bin — usado pra estourar
- * confete no kiosk quando o usuario criou a conta agora (primeira sessao).
- */
-export async function broadcastBinWelcome(binId: string): Promise<void> {
-  if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
-    console.warn("[broadcast] env vars missing — skipping welcome");
-    return;
-  }
-
-  try {
-    const response = await fetch(`${SUPABASE_URL}/realtime/v1/api/broadcast`, {
-      method: "POST",
-      headers: {
-        apikey: SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        messages: [
-          {
-            topic: `bin:${binId}`,
-            event: "welcome_burst",
-            payload: { at: new Date().toISOString() },
-            private: false,
-          },
-        ],
-      }),
-    });
-
-    if (!response.ok) {
-      console.warn(
-        `[broadcast welcome] status ${response.status}: ${await response.text().catch(() => "")}`,
-      );
-    }
-  } catch (err) {
-    console.warn("[broadcast welcome] failed:", err);
-  }
-}

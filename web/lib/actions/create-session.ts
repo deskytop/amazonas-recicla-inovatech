@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db/client";
 import { bins, sessions, profiles } from "@/lib/db/schema";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, sql } from "drizzle-orm";
 import {
   generateSessionToken,
   SESSION_TTL_SECONDS,
@@ -49,6 +49,30 @@ export async function createSessionAction(binCode: string): Promise<CreateSessio
   const token = generateSessionToken();
   const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
 
+  // Pre-INSERT: detecta "signup recente + 1a sessao" pra mandar welcome no
+  // mesmo broadcast da transicao de tela do kiosk (evita race entre canais).
+  const previousRows = await db
+    .select({
+      previousCount: sql<number>`count(*)::int`.as("previous_count"),
+    })
+    .from(sessions)
+    .where(eq(sessions.userId, user.id));
+  const previousCount = previousRows[0]?.previousCount ?? 0;
+  const [profile] = await db
+    .select({
+      displayName: profiles.displayName,
+      createdAt: profiles.createdAt,
+    })
+    .from(profiles)
+    .where(eq(profiles.id, user.id))
+    .limit(1);
+
+  const SIGNUP_WINDOW_MS = 10 * 60 * 1000;
+  const isRecentSignup =
+    profile !== undefined &&
+    Date.now() - profile.createdAt.getTime() < SIGNUP_WINDOW_MS;
+  const welcome = previousCount === 0 && isRecentSignup;
+
   await db.insert(sessions).values({
     token,
     binId: bin.id,
@@ -57,13 +81,6 @@ export async function createSessionAction(binCode: string): Promise<CreateSessio
     expiresAt,
   });
 
-  // Notifica o kiosk via broadcast (sem expor dados privados via RLS)
-  const [profile] = await db
-    .select({ displayName: profiles.displayName })
-    .from(profiles)
-    .where(eq(profiles.id, user.id))
-    .limit(1);
-
   await broadcastBinSession(bin.id, {
     token,
     status: "awaiting_material",
@@ -71,6 +88,7 @@ export async function createSessionAction(binCode: string): Promise<CreateSessio
     pointsValue: null,
     expiresAt: expiresAt.toISOString(),
     userDisplayName: profile?.displayName ?? "Visitante",
+    welcome,
   });
 
   redirect(`/app/sessao/${token}`);

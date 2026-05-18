@@ -53,11 +53,19 @@ export function KioskView({
           pointsValue: number | null;
           expiresAt: string;
           userDisplayName: string;
+          welcome?: boolean;
         };
-        setSession(payload);
-      })
-      .on("broadcast", { event: "welcome_burst" }, () => {
-        setConfettiKey(Date.now());
+        setSession({
+          token: payload.token,
+          status: payload.status,
+          material: payload.material,
+          pointsValue: payload.pointsValue,
+          expiresAt: payload.expiresAt,
+          userDisplayName: payload.userDisplayName,
+        });
+        if (payload.welcome) {
+          setConfettiKey(Date.now());
+        }
       })
       .subscribe();
 
