@@ -31,7 +31,6 @@ export async function broadcastBinSession(
   payload: KioskSessionPayload,
 ): Promise<void> {
   if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
-    // eslint-disable-next-line no-console
     console.warn("[broadcast] env vars missing — skipping");
     return;
   }
@@ -57,13 +56,11 @@ export async function broadcastBinSession(
     });
 
     if (!response.ok) {
-      // eslint-disable-next-line no-console
       console.warn(
         `[broadcast] status ${response.status}: ${await response.text().catch(() => "")}`,
       );
     }
   } catch (err) {
-    // eslint-disable-next-line no-console
     console.warn("[broadcast] failed:", err);
   }
 }
@@ -74,7 +71,6 @@ export async function broadcastBinSession(
  */
 export async function broadcastBinWelcome(binId: string): Promise<void> {
   if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
-    // eslint-disable-next-line no-console
     console.warn("[broadcast] env vars missing — skipping welcome");
     return;
   }
@@ -100,13 +96,11 @@ export async function broadcastBinWelcome(binId: string): Promise<void> {
     });
 
     if (!response.ok) {
-      // eslint-disable-next-line no-console
       console.warn(
         `[broadcast welcome] status ${response.status}: ${await response.text().catch(() => "")}`,
       );
     }
   } catch (err) {
-    // eslint-disable-next-line no-console
     console.warn("[broadcast welcome] failed:", err);
   }
 }

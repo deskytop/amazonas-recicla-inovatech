@@ -69,25 +69,23 @@ export function KioskView({
   // Expiracao client-side: se sessao em awaiting_material/material_detected
   // ultrapassa expires_at, considera expired (fallback porque pg_cron expira no
   // banco mas nao dispara broadcast — o kiosk decide visualmente).
+  const sessionStatus = session?.status;
+  const sessionExpiresAt = session?.expiresAt;
   useEffect(() => {
-    if (!session) return;
-    if (session.status !== "awaiting_material" && session.status !== "material_detected") {
+    if (sessionStatus !== "awaiting_material" && sessionStatus !== "material_detected") {
       return;
     }
-    const remaining = new Date(session.expiresAt).getTime() - Date.now();
-    if (remaining <= 0) {
-      setSession((s) => (s ? { ...s, status: "expired" } : s));
-      return;
-    }
+    if (!sessionExpiresAt) return;
+    const remaining = new Date(sessionExpiresAt).getTime() - Date.now();
     const id = setTimeout(() => {
       setSession((s) =>
         s && (s.status === "awaiting_material" || s.status === "material_detected")
           ? { ...s, status: "expired" }
           : s,
       );
-    }, remaining);
+    }, Math.max(0, remaining));
     return () => clearTimeout(id);
-  }, [session?.status, session?.expiresAt]);
+  }, [sessionStatus, sessionExpiresAt]);
 
   // Reset apos 5s no completed
   useEffect(() => {
