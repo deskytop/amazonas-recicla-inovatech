@@ -19,7 +19,7 @@ export function BinMap({ bins }: { bins: BinForMap[] }) {
   const center =
     bins.length > 0
       ? { lat: bins[0]!.latitude, lng: bins[0]!.longitude }
-      : { lat: -3.1019, lng: -60.025 };
+      : { lat: -3.0988, lng: -60.0224 };
 
   return (
     <div className="rounded-2xl overflow-hidden border border-border h-[400px]">

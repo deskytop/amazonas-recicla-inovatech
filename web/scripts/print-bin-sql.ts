@@ -14,9 +14,9 @@ import { hashBinKey, generateBinKey } from "../lib/auth/bin-key";
 
 async function main() {
   const code = process.env.SEED_BIN_CODE ?? "BIN-MNS-001";
-  const locationName = process.env.SEED_BIN_LOCATION ?? "Estande Inov@tech — FAMETRO";
-  const latitude = process.env.SEED_BIN_LAT ?? "-3.1019";
-  const longitude = process.env.SEED_BIN_LON ?? "-60.0250";
+  const locationName = process.env.SEED_BIN_LOCATION ?? "Plaza Shopping · Inov@tech FAMETRO";
+  const latitude = process.env.SEED_BIN_LAT ?? "-3.0988";
+  const longitude = process.env.SEED_BIN_LON ?? "-60.0224";
 
   const key = generateBinKey();
   const keyHash = await hashBinKey(key);
