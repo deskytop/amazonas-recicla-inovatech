@@ -6,23 +6,28 @@
 
 🌐 **Em produção:** [amazonas-recicla.vercel.app](https://amazonas-recicla.vercel.app)
 📦 **Repositório:** [github.com/deskytop/amazonas-recicla-inovatech](https://github.com/deskytop/amazonas-recicla-inovatech)
+👨‍💻 **Autor / Desenvolvedor:** Daniel Melo Vieira — implementação completa (web + firmware + integrações) realizada individualmente.
 
 ---
 
 ## Sumário
 
 - [Visão geral](#visão-geral)
+- [Highlights técnicos](#highlights-técnicos)
 - [Stack](#stack)
 - [Arquitetura](#arquitetura)
 - [Superfícies do produto](#superfícies-do-produto)
   - [Site público (visitante)](#1-site-público-visitante)
-  - [Aplicativo do usuário (mobile-first)](#2-aplicativo-do-usuário-mobile-first)
+  - [Aplicativo do usuário (mobile-first, PWA)](#2-aplicativo-do-usuário-mobile-first-pwa)
   - [Kiosk (tablet na lixeira)](#3-kiosk-tablet-na-lixeira)
   - [Firmware (ESP32 + ESP32-CAM + Mega)](#4-firmware-esp32--esp32-cam--mega)
+- [Modelo de dados](#modelo-de-dados)
+- [API](#api)
+- [Gamificação](#gamificação)
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Setup local](#setup-local)
 - [Segurança](#segurança)
-- [Equipe](#equipe)
+- [Equipe acadêmica](#equipe-acadêmica)
 
 ---
 
@@ -37,6 +42,20 @@ O **Amazonas Recicla** propõe uma resposta sociotécnica:
 3. **Incentivos reais.** Os pontos podem ser convertidos em IPTU Verde, créditos Ecoenel e prêmios institucionais.
 
 Toda a interface — site, aplicativo e kiosk — é **100 % responsiva e otimizada para mobile**, já que o ponto de contato principal é o celular do usuário diante da lixeira.
+
+---
+
+## Highlights técnicos
+
+O projeto integra três competências de engenharia em um produto único:
+
+| Domínio | O que foi construído |
+|---|---|
+| **Fullstack web** | Next.js 16 com App Router, Server Components, Server Actions, Realtime via Supabase, autenticação OAuth, PWA instalável, design system próprio com Tailwind 4. |
+| **IoT / Embarcados** | Firmware em C++ para três microcontroladores (ESP32-CAM, ESP32 DevKit, Arduino Mega) com comunicação UART entre placas, Wi-Fi com captive portal (WiFiManager), HTTPS autenticado por chave bcrypt, divisor de tensão calculado para nivelamento lógico 5V↔3.3V. |
+| **Visão computacional** | Integração direta com Claude Sonnet 4.6 via Anthropic SDK para classificação de resíduos a partir de JPEG capturado em tempo real pela câmera embarcada. |
+| **Arquitetura de sistemas** | Modelagem de domínio (sessões com lifecycle, missões, recompensas, níveis), Row Level Security no Postgres, contrato de API documentado, observabilidade via heartbeat das lixeiras. |
+| **Engenharia de qualidade** | TypeScript strict, validação Zod em todos os endpoints, testes unitários com Vitest, ESLint, GitHub Secret Scanning + Gitleaks + Dependabot configurados. |
 
 ---
 
@@ -94,7 +113,7 @@ A separação CAM + DevKit resolve o brownout do regulador interno do ESP32-CAM 
 
 ### 1. Site público (visitante)
 
-Landing page institucional totalmente responsiva. Comunica problema, solução e estatísticas de impacto. Mobile-first, sem JavaScript pesado, com SSR via Next.js.
+Landing page institucional totalmente responsiva. Comunica problema, solução e estatísticas de impacto. Mobile-first, SSR via Next.js, sem JavaScript pesado.
 
 **URL:** [amazonas-recicla.vercel.app](https://amazonas-recicla.vercel.app)
 
@@ -103,7 +122,7 @@ Landing page institucional totalmente responsiva. Comunica problema, solução e
 | `/` | Hero + manifesto + métricas-chave |
 | `/sobre` | Como funciona a lixeira e a plataforma |
 | `/dados` | Painel público de impacto agregado |
-| `/equipe` | Equipe e orientação acadêmica |
+| `/equipe` | Equipe acadêmica e orientação |
 
 > 📷 _**[placeholder]** Screenshot da home — hero `Recicle. Receba. Comprove.` (desktop e mobile)._
 >
@@ -111,25 +130,27 @@ Landing page institucional totalmente responsiva. Comunica problema, solução e
 
 ---
 
-### 2. Aplicativo do usuário (mobile-first)
+### 2. Aplicativo do usuário (mobile-first, PWA)
 
-Após login via Google, o usuário acessa o app autenticado em `/app`. Todas as telas foram desenhadas **primeiro no celular** — o site adapta-se para tablet/desktop, nunca o contrário.
+Após login via Google, o usuário acessa o app autenticado em `/app`. Todas as telas foram desenhadas **primeiro no celular** — o site adapta-se para tablet/desktop, nunca o contrário. **O aplicativo é instalável como PWA** (manifest configurado com `display: fullscreen` e tema verde).
 
 **URL:** [amazonas-recicla.vercel.app/app](https://amazonas-recicla.vercel.app/app)
 
 | Rota | Função |
 |---|---|
-| `/app` | Dashboard com saldo de pontos e atalhos |
+| `/app` | Dashboard com saldo, nível, próximas missões |
 | `/app/escanear` | Leitor de QR Code da lixeira (câmera do celular) |
 | `/app/bin/[código]/iniciar` | Tela de confirmação para iniciar sessão de descarte |
 | `/app/sessao/[token]` | Acompanhamento em tempo real do descarte ativo |
-| `/app/historico` | Linha do tempo de todos os descartes do usuário |
+| `/app/historico` | Linha do tempo de todos os descartes |
+| `/app/historico/[sessionId]` | Detalhe individual de um descarte (material, pontos, foto) |
 | `/app/mapa` | Mapa de lixeiras (MapLibre GL) |
-| `/app/missoes` | Missões gamificadas (multiplicadores, metas) |
+| `/app/missoes` | Missões gamificadas |
 | `/app/recompensas` | Catálogo de recompensas resgatáveis |
-| `/app/perfil` | Dados do usuário e configurações |
+| `/app/recompensas/[id]` | Detalhe de uma recompensa + fluxo de resgate |
+| `/app/perfil` | Dados do usuário, nível atual e progresso |
 
-> 📷 _**[placeholder]** Mosaico mobile: dashboard, escaneamento QR, sessão ativa, mapa, recompensas._
+> 📷 _**[placeholder]** Mosaico mobile: dashboard, escaneamento QR, sessão ativa, mapa, recompensas, perfil com nível._
 
 ---
 
@@ -193,6 +214,55 @@ Detalhes completos de cabeamento, protocolo UART, ritual de flash e troubleshoot
 
 ---
 
+## Modelo de dados
+
+Schema gerenciado por Drizzle ORM sobre Supabase Postgres, com Row Level Security em todas as tabelas que cruzam usuários.
+
+| Tabela | Propósito |
+|---|---|
+| `profiles` | Perfil do usuário (1:1 com `auth.users` do Supabase) — saldo, pontos lifetime, nível |
+| `bins` | Lixeiras físicas — código, localização, chave de API (bcrypt), heartbeat |
+| `sessions` | Sessões de descarte com lifecycle: `awaiting_material → material_detected → completed` (ou `expired`) |
+| `rewards` | Catálogo de recompensas (IPTU Verde, créditos Ecoenel, brindes) |
+| `redemptions` | Resgates feitos por usuários, com auditoria de pontos descontados |
+| `missions` | Missões disponíveis (metas com multiplicadores) |
+| `user_missions` | Progresso de cada usuário em cada missão |
+
+---
+
+## API
+
+Todas as rotas em `/api/*` são serverless functions Next.js, validadas com Zod e protegidas conforme o contexto (sessão de usuário para o app, chave bcrypt para o firmware).
+
+| Endpoint | Método | Quem chama | Função |
+|---|---|---|---|
+| `/api/health` | GET | qualquer | Health check |
+| `/api/bins/[code]/heartbeat` | POST | firmware | Ping da lixeira (status, fill level) |
+| `/api/bins/[code]/active-session` | GET | firmware | Polling de sessão ativa |
+| `/api/bins/[code]/sessions` | POST | app | Cria uma nova sessão de descarte |
+| `/api/sessions/[token]` | GET | app/kiosk | Estado atual da sessão |
+| `/api/sessions/[token]/classify` | POST | firmware | Classifica (sem imagem — fallback) |
+| `/api/sessions/[token]/classify-image` | POST | firmware | Envia JPEG + classifica via Claude vision |
+| `/api/sessions/[token]/complete` | POST | firmware | Encerra sessão e credita pontos |
+
+---
+
+## Gamificação
+
+Sistema de progressão por **pontos lifetime acumulados**, com 5 níveis em metáfora botânica:
+
+| Nível | Nome | Faixa de pontos |
+|:-:|---|---|
+| 1 | Semente | 0 – 499 |
+| 2 | Broto | 500 – 1.999 |
+| 3 | Folha | 2.000 – 4.999 |
+| 4 | Galho | 5.000 – 9.999 |
+| 5 | Árvore | 10.000+ |
+
+Complementado por **missões com multiplicadores temporários** e **catálogo de recompensas** trocáveis pelo saldo de pontos.
+
+---
+
 ## Estrutura do repositório
 
 | Pasta | Conteúdo |
@@ -200,8 +270,6 @@ Detalhes completos de cabeamento, protocolo UART, ritual de flash e troubleshoot
 | [`web/`](web/) | Next.js 16 — site institucional, app autenticado, kiosk e API. Deploy via Vercel. |
 | [`firmware/`](firmware/) | Sketches Arduino — gateway ESP32, ESP32-CAM e Arduino Mega. |
 | [`shared/`](shared/) | Contratos e tipos compartilhados entre web e firmware. |
-| `docs/superpowers/` | Especificações e planos de execução (locais). |
-| `archives/` | Material de pesquisa, protótipos, PDF do trabalho — **não versionado**. |
 
 ---
 
@@ -240,13 +308,11 @@ npm run seed:bin     # cria uma bin de teste
 npm run seed:rewards # popula catálogo de recompensas
 ```
 
-Detalhe completo do schema do banco, fluxos críticos e contratos da API: ver [`docs/superpowers/specs/2026-05-07-amazonas-recicla-design.md`](docs/superpowers/specs/2026-05-07-amazonas-recicla-design.md).
-
 ---
 
 ## Segurança
 
-**Este é um repositório PÚBLICO.** Antes de contribuir, leia [`SECURITY.md`](SECURITY.md).
+**Este é um repositório PÚBLICO.** Antes de contribuir, leia [`SECURITY.md`](SECURITY.md) (local).
 
 | Faça | Não faça |
 |---|---|
@@ -260,13 +326,11 @@ Auditoria automática: **GitHub Secret Scanning**, **Gitleaks** em cada PR/push 
 
 ---
 
-## Equipe
+## Equipe acadêmica
 
-16 alunos do curso de Engenharia da Computação — FAMETRO, 6º período noturno.
+Projeto registrado como trabalho da turma de Engenharia da Computação da FAMETRO — 6º período noturno, 2026. Apesar de constar como trabalho em grupo, **a implementação técnica completa (web + firmware + integrações) foi realizada individualmente por Daniel Melo Vieira**.
 
 **Orientador:** Silvano Tavares Batista Junior.
-
-Lista completa de membros: ver `/equipe` no site em produção ou [`docs/superpowers/specs/2026-05-07-amazonas-recicla-design.md`](docs/superpowers/specs/2026-05-07-amazonas-recicla-design.md) (seção 2).
 
 ---
 
