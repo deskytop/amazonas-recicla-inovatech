@@ -118,10 +118,13 @@ Landing page institucional totalmente responsiva. Comunica problema, solução e
 | `/dados` | Painel público de impacto agregado |
 | `/equipe` | Equipe acadêmica e orientação |
 
-> 📷 _**[placeholder]** Screenshot da home — hero `Recicle. Receba. Comprove.` (desktop e mobile)._
+> <p align="center">
+>   <img src="./assets/hero-desktop.png" alt="Desktop" width="520">
+>   <img src="./assets/hero-mobile.png" alt="Mobile" width="180">
+>   <br>
+>   <em>Screenshot da home — hero <code>Recicle. Receba. Comprove.</code> (desktop e mobile).</em>
+> </p>
 >
-> 📷 _**[placeholder]** Screenshot da página `/sobre` mostrando os 3 passos do fluxo._
-
 ---
 
 ## Aplicativo do usuário (mobile-first, PWA)
@@ -144,7 +147,16 @@ Após login via Google, o usuário acessa o app autenticado em `/app`. Todas as 
 | `/app/recompensas/[id]` | Detalhe de uma recompensa + fluxo de resgate |
 | `/app/perfil` | Dados do usuário, nível atual e progresso |
 
-> 📷 _**[placeholder]** Mosaico mobile: dashboard, escaneamento QR, sessão ativa, mapa, recompensas, perfil com nível._
+
+> <p align="center">
+>   <img src="./assets/app-mobile.png" alt="Dashboard" width="160">
+>   <img src="./assets/app-scanner.png" alt="Escaneamento QR" width="160">
+>   <img src="./assets/app-mapa.png" alt="Mapa" width="160">
+>   <img src="./assets/app-rewards.png" alt="Recompensas" width="160">
+>   <img src="./assets/app-perfil.png" alt="Perfil" width="160">
+>   <br>
+>   <em>📷 Mosaico mobile: dashboard, escaneamento QR, mapa, recompensas, perfil com nível.</em>
+> </p>
 
 ---
 
@@ -174,7 +186,11 @@ A rota `/kiosk/bin/[binCode]` é parametrizada pelo código único da lixeira (`
 - Visualização ao vivo do material classificado pela IA
 - Animação de confete sincronizada com a confirmação do descarte
 
-> 📷 _**[placeholder]** Foto do tablet na lixeira + screenshot da tela de boas-vindas + tela de confete pós-descarte._
+> <p align="center">
+>   <img src="./assets/qrcode-painel.png" alt="Painel kiosk com QR Code" width="700">
+>   <br>
+>   <em>📷 Tela do painel kiosk da lixeira — QR Code para escanear e descartar, com fato educativo rotativo.</em>
+> </p>
 
 ---
 
@@ -246,8 +262,6 @@ O DevKit envia comandos pelo UART2 e o Mega responde:
 | 5 | Sensor IR confirmando deposição | 🔜 |
 | 6 | HC-SR04 medindo fill level real | 🔜 |
 | 7 | Motor NEMA17 + A4988 direcionando compartimentos | V2 |
-
-> 📷 _**[placeholder]** Foto da lixeira montada + diagrama do circuito + close do ESP32-CAM._
 
 ---
 
