@@ -16,15 +16,13 @@
 - [Highlights técnicos](#highlights-técnicos)
 - [Stack](#stack)
 - [Arquitetura](#arquitetura)
-- [Superfícies do produto](#superfícies-do-produto)
-  - [Site público (visitante)](#1-site-público-visitante)
-  - [Aplicativo do usuário (mobile-first, PWA)](#2-aplicativo-do-usuário-mobile-first-pwa)
-  - [Kiosk (tablet na lixeira)](#3-kiosk-tablet-na-lixeira)
-  - [Firmware (ESP32 + ESP32-CAM + Mega)](#4-firmware-esp32--esp32-cam--mega)
+- [Site público (visitante)](#site-público-visitante)
+- [Aplicativo do usuário (mobile-first, PWA)](#aplicativo-do-usuário-mobile-first-pwa)
+- [Kiosk (tablet na lixeira)](#kiosk-tablet-na-lixeira)
+- [Firmware (ESP32 + ESP32-CAM + Mega)](#firmware-esp32--esp32-cam--mega)
 - [Modelo de dados](#modelo-de-dados)
 - [API](#api)
 - [Gamificação](#gamificação)
-- [Estrutura do repositório](#estrutura-do-repositório)
 - [Setup local](#setup-local)
 - [Segurança](#segurança)
 - [Equipe acadêmica](#equipe-acadêmica)
@@ -47,12 +45,12 @@ Toda a interface — site, aplicativo e kiosk — é **100 % responsiva e otimiz
 
 ## Highlights técnicos
 
-O projeto integra três competências de engenharia em um produto único:
+O projeto integra cinco competências de engenharia em um único produto funcional:
 
 | Domínio | O que foi construído |
 |---|---|
 | **Fullstack web** | Next.js 16 com App Router, Server Components, Server Actions, Realtime via Supabase, autenticação OAuth, PWA instalável, design system próprio com Tailwind 4. |
-| **IoT / Embarcados** | Firmware em C++ para três microcontroladores (ESP32-CAM, ESP32 DevKit, Arduino Mega) com comunicação UART entre placas, Wi-Fi com captive portal (WiFiManager), HTTPS autenticado por chave bcrypt, divisor de tensão calculado para nivelamento lógico 5V↔3.3V. |
+| **IoT / Embarcados** | Firmware em C++ para três microcontroladores (ESP32-CAM, ESP32 DevKit, Arduino Mega) com comunicação UART entre placas, Wi-Fi com captive portal, HTTPS autenticado por chave bcrypt, divisor de tensão calculado para nivelamento lógico 5V↔3.3V. |
 | **Visão computacional** | Integração direta com Claude Sonnet 4.6 via Anthropic SDK para classificação de resíduos a partir de JPEG capturado em tempo real pela câmera embarcada. |
 | **Arquitetura de sistemas** | Modelagem de domínio (sessões com lifecycle, missões, recompensas, níveis), Row Level Security no Postgres, contrato de API documentado, observabilidade via heartbeat das lixeiras. |
 | **Engenharia de qualidade** | TypeScript strict, validação Zod em todos os endpoints, testes unitários com Vitest, ESLint, GitHub Secret Scanning + Gitleaks + Dependabot configurados. |
@@ -107,11 +105,7 @@ A separação CAM + DevKit resolve o brownout do regulador interno do ESP32-CAM 
 
 ---
 
-## Superfícies do produto
-
-> _As imagens abaixo são placeholders — substituir por screenshots reais da plataforma._
-
-### 1. Site público (visitante)
+## Site público (visitante)
 
 Landing page institucional totalmente responsiva. Comunica problema, solução e estatísticas de impacto. Mobile-first, SSR via Next.js, sem JavaScript pesado.
 
@@ -130,7 +124,7 @@ Landing page institucional totalmente responsiva. Comunica problema, solução e
 
 ---
 
-### 2. Aplicativo do usuário (mobile-first, PWA)
+## Aplicativo do usuário (mobile-first, PWA)
 
 Após login via Google, o usuário acessa o app autenticado em `/app`. Todas as telas foram desenhadas **primeiro no celular** — o site adapta-se para tablet/desktop, nunca o contrário. **O aplicativo é instalável como PWA** (manifest configurado com `display: fullscreen` e tema verde).
 
@@ -154,7 +148,7 @@ Após login via Google, o usuário acessa o app autenticado em `/app`. Todas as 
 
 ---
 
-### 3. Kiosk (tablet na lixeira)
+## Kiosk (tablet na lixeira)
 
 Interface dedicada para o **tablet acoplado fisicamente na lixeira**. Mostra QR Code dinâmico, status do equipamento, e ao iniciar uma sessão exibe em tempo real o usuário conectado, o material detectado e os pontos creditados — com animação de confete na confirmação.
 
@@ -170,9 +164,9 @@ Exemplo real em uso na apresentação:
 amazonas-recicla.vercel.app/kiosk/bin/BIN-MNS-001
 ```
 
-> A rota `/kiosk/bin/[binCode]` é parametrizada pelo código único da lixeira (`BIN-MNS-001`, `BIN-MNS-002`, ...). Cada lixeira tem seu próprio QR Code, e o tablet fica fixado naquela URL específica, atualizando-se via Supabase Realtime sempre que uma sessão é aberta naquela bin.
+A rota `/kiosk/bin/[binCode]` é parametrizada pelo código único da lixeira (`BIN-MNS-001`, `BIN-MNS-002`, ...). Cada lixeira tem seu próprio QR Code, e o tablet fica fixado naquela URL específica, atualizando-se via Supabase Realtime sempre que uma sessão é aberta naquela bin.
 
-**Funcionalidades do kiosk:**
+**Funcionalidades:**
 
 - QR Code dinâmico que aponta para `/app/bin/<código>/iniciar`
 - Detecção em tempo real quando o usuário escaneia (broadcast Supabase)
@@ -184,31 +178,74 @@ amazonas-recicla.vercel.app/kiosk/bin/BIN-MNS-001
 
 ---
 
-### 4. Firmware (ESP32 + ESP32-CAM + Mega)
+## Firmware (ESP32 + ESP32-CAM + Mega)
 
-Arquitetura distribuída em três microcontroladores comunicando-se via UART:
+Arquitetura distribuída em três microcontroladores que se comunicam via UART. Cada placa tem um papel claro, o que mantém o código de cada uma simples e desacopla os domínios (visão, conectividade, atuação física).
+
+### Hardware
 
 | Componente | Papel |
 |---|---|
 | **ESP32-CAM AI-Thinker** | Captura a imagem do resíduo |
-| **ESP32 DevKit** | Gateway: Wi-Fi, HTTPS para o backend, polling de sessão ativa |
-| **Arduino Mega** | Controle físico: servo da gaveta, sensor IR, ultrassônico de nível, motor NEMA17 (V2) |
+| **ESP32 DevKit (38-pin)** | Gateway: Wi-Fi, HTTPS para o backend, polling de sessão ativa |
+| **Arduino Mega 2560** | Controle físico: servo da gaveta, sensor IR, ultrassônico de nível, motor NEMA17 (V2) |
 
-Fluxo end-to-end:
+### Por que separar CAM e DevKit?
+
+O regulador LDO interno do ESP32-CAM não dá conta do pico de ~500 mA quando o Wi-Fi liga, causando brownout. A solução foi dividir responsabilidades:
+
+- **CAM** fica só com a câmera (sem Wi-Fi → sem pico).
+- **DevKit** assume o Wi-Fi e o HTTPS para o backend.
+- A imagem trafega do CAM para o DevKit via **UART2 a 460 800 baud**, em 4 fios (5V, GND, TX, RX).
+
+Como o Mega trabalha em 5V e o ESP32 em 3.3V, o sentido **Mega → ESP32 usa divisor de tensão** (R 2K2 + R 4K7 → ~3.4V, dentro da faixa lógica HIGH do ESP32 e seguro contra clamp diodes).
+
+### Conectividade e provisionamento
+
+- **WiFiManager** com captive portal: no primeiro boot, o DevKit cria a rede `AmazonasRecicla-Setup` (senha `recicla123`). O usuário conecta o celular, escolhe a rede local e digita a senha — credenciais ficam persistidas em flash.
+- **Trocar de rede** (ex: casa → feira da apresentação): segurar o botão `BOOT` por 5 s para zerar credenciais.
+- **Autenticação no backend** via header `BIN_API_KEY` por lixeira, armazenado **hasheado com bcrypt** no banco (não em texto plano).
+
+### Protocolo UART (DevKit ↔ Mega)
+
+O DevKit envia comandos pelo UART2 e o Mega responde:
+
+| Comando | Resposta | Quando |
+|---|---|---|
+| `PING` | `PONG <versao>` | Boot do DevKit |
+| `HOME` | `OK home` | Início de operação |
+| `OPEN_DRAWER` / `CLOSE_DRAWER` | `OK drawer_open/closed` | Início e fim da sessão |
+| `GOTO <plastic\|metal\|glass\|paper\|home>` | `OK goto <material>` | Após Claude classificar |
+| `GET_FILL` | `FILL <percent>` | Heartbeat |
+| `GET_IR` | `IR <0\|1>` | Debug |
+
+**Modo gracioso:** se o Mega não responder ao PING inicial, o DevKit continua funcionando sem ele — permite testar o fluxo digital antes do hardware estar montado.
+
+### Fluxo end-to-end de um descarte
 
 ```
-1. Usuário inicia sessão no celular
-2. DevKit detecta via polling (1.5s)
-3. DevKit envia CAPTURE → ESP32-CAM
-4. CAM responde com JPEG via UART
-5. DevKit faz POST /classify-image para o backend
-6. Backend chama Claude Sonnet 4.6 (vision)
-7. Claude retorna material + pontos
-8. DevKit faz POST /complete
-9. Celular e kiosk atualizam via Realtime → confete 🎉
+1. Usuário inicia sessão no celular              → POST /api/bins/[code]/sessions
+2. DevKit detecta via polling (1.5s)             → GET /api/bins/[code]/active-session
+3. DevKit envia CAPTURE para o ESP32-CAM         → UART2
+4. CAM responde com JPEG via UART                → JPEG <N> + N bytes
+5. DevKit faz POST /classify-image               → multipart com a foto
+6. Backend chama Claude Sonnet 4.6 (vision)      → Anthropic SDK
+7. Claude retorna material + pontos              → JSON
+8. DevKit faz POST /complete                     → credita pontos
+9. Celular e kiosk atualizam via Realtime        → confete 🎉
 ```
 
-Detalhes completos de cabeamento, protocolo UART, ritual de flash e troubleshooting: [`firmware/README.md`](firmware/README.md).
+### Roadmap de hardware
+
+| # | Funcionalidade | Status |
+|---|---|:-:|
+| 1 | Wi-Fi + heartbeat (DevKit) | ✅ |
+| 2 | Polling + classify + complete (DevKit) | ✅ |
+| 3 | Classificação real via Claude vision (CAM + DevKit + backend) | ✅ |
+| 4 | Servo SG90 da trava da gaveta | 🔜 |
+| 5 | Sensor IR confirmando deposição | 🔜 |
+| 6 | HC-SR04 medindo fill level real | 🔜 |
+| 7 | Motor NEMA17 + A4988 direcionando compartimentos | V2 |
 
 > 📷 _**[placeholder]** Foto da lixeira montada + diagrama do circuito + close do ESP32-CAM._
 
@@ -263,16 +300,6 @@ Complementado por **missões com multiplicadores temporários** e **catálogo de
 
 ---
 
-## Estrutura do repositório
-
-| Pasta | Conteúdo |
-|---|---|
-| [`web/`](web/) | Next.js 16 — site institucional, app autenticado, kiosk e API. Deploy via Vercel. |
-| [`firmware/`](firmware/) | Sketches Arduino — gateway ESP32, ESP32-CAM e Arduino Mega. |
-| [`shared/`](shared/) | Contratos e tipos compartilhados entre web e firmware. |
-
----
-
 ## Setup local
 
 > **Pré-requisitos:** Node.js 20+, conta gratuita Supabase, conta Google (para OAuth).
@@ -295,7 +322,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Scripts úteis:
+Scripts disponíveis:
 
 ```bash
 npm run dev          # servidor local
@@ -308,11 +335,13 @@ npm run seed:bin     # cria uma bin de teste
 npm run seed:rewards # popula catálogo de recompensas
 ```
 
+Para o firmware, abrir o sketch correspondente no Arduino IDE 2.x com o board `ESP32 Dev Module` (gateway) ou `AI Thinker ESP32-CAM` (câmera). Bibliotecas necessárias: **WiFiManager** (tzapu) e **ArduinoJson** (v7.x).
+
 ---
 
 ## Segurança
 
-**Este é um repositório PÚBLICO.** Antes de contribuir, leia [`SECURITY.md`](SECURITY.md) (local).
+Repositório público. Boas práticas exigidas em todo PR:
 
 | Faça | Não faça |
 |---|---|
@@ -322,7 +351,7 @@ npm run seed:rewards # popula catálogo de recompensas
 | ✅ Revise `git diff --staged` antes de commitar | ❌ Não rode `git add -A` sem revisar o staged |
 | ✅ Reporte vulnerabilidades via GitHub Security Advisory | ❌ Não abra issue pública sobre falha de segurança |
 
-Auditoria automática: **GitHub Secret Scanning**, **Gitleaks** em cada PR/push e **Dependabot** monitorando dependências.
+**Auditoria automática:** GitHub Secret Scanning, **Gitleaks** rodando em todo PR/push e **Dependabot** monitorando dependências. Variáveis com prefixo `NEXT_PUBLIC_` são embutidas no bundle do navegador — qualquer segredo real precisa ficar sem esse prefixo e ser usado apenas no servidor.
 
 ---
 
